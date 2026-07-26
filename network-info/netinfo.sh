@@ -36,7 +36,7 @@ ip -br addr show | awk -v green="$GREEN" -v red="$RED" -v yellow="$YELLOW" -v nc
 # 2. Routing Table
 echo -e "\n--- Routing Table (Network & Mask) ---"
 echo "---------------------------------------------------------------------------------"
-printf "%-10s | %-18s | %-10s | %-12s | %s\n" "TYPE" "NETWORK/GW" "PREFIX" "INTERFACE" "SRC IP"
+printf "%-10s | %-18s | %-10s | %-12s | %s\n" "TYPE" "NETWORK/MASK" "INTERFACE" "SRC IP"
 echo "---------------------------------------------------------------------------------"
 
 # Parseo dinámico de 'ip route' evaluando palabras clave en lugar de columnas fijas
@@ -44,7 +44,6 @@ ip route | awk '
 {
     type = "Subred"
     network = $1
-    prefix = "N/A"
     iface = "N/A"
     src_ip = "N/A"
 
@@ -52,9 +51,7 @@ ip route | awk '
         type = "Gateway"
         network = $3
     } else if (index($1, "/") > 0) {
-        split($1, net_parts, "/")
-        network = net_parts[1]
-        prefix = "/" net_parts[2]
+        network = $1
     }
 
     # Escanear los campos buscando las palabras clave 'dev' y 'src'
@@ -63,7 +60,7 @@ ip route | awk '
         if ($i == "src") src_ip = $(i+1)
     }
 
-    printf "%-10s | %-18s | %-10s | %-12s | %s\n", type, network, prefix, iface, src_ip
+    printf "%-10s | %-18s | %-12s | %s\n", type, network, iface, src_ip
 }'
 
 # 3. Listening Connections
